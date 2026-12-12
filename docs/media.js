@@ -3,7 +3,7 @@ const fullHosts = new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com']);
 const shortHosts = new Set(['vm.tiktok.com', 'vt.tiktok.com']);
 
 export function postUrl(input) {
-  const match = input.trim().match(/(?:https?:\/\/)?(?:[\w-]+\.)*tiktok\.com\/[^\s<>"']+/i);
+  const match = input.trim().match(/(?<![\w.\/@-])(?:https?:\/\/)?(?:[\w-]+\.)*tiktok\.com\/[^\s<>"']+/i);
   if (!match) throw new Error('Вставьте ссылку на публичную публикацию TikTok.');
   const url = new URL(match[0].includes('://') ? match[0] : 'https://' + match[0]);
   const path = url.pathname;
@@ -49,14 +49,17 @@ export function parsePost(data) {
 export async function resolvePost(link) {
   const endpoint = new URL('/api/', provider);
   endpoint.search = new URLSearchParams({ url: link, hd: '1', web: '1' });
-  let response;
   let result;
   try {
-    response = await fetch(endpoint, { signal: AbortSignal.timeout(24000) });
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(24000) });
+    if (response.status === 403) throw new Error('forbidden');
     if (response.status === 429) throw new Error('rate');
     if (!response.ok) throw new Error('http');
     result = await response.json();
   } catch (error) {
+    if (error.message === 'forbidden') {
+      throw new Error('TikWM отклонил запрос из этой сети. Попробуйте подключиться через другую сеть.');
+    }
     throw new Error(error.message === 'rate'
       ? 'Слишком много запросов. Повторите через несколько секунд.'
       : 'Сервис TikWM сейчас недоступен. Повторите запрос позже.');

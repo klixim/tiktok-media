@@ -1,5 +1,5 @@
 import { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource,
-  AudioBufferSource, canEncodeVideo, canEncodeAudio, QUALITY_HIGH } from './vendor/mediabunny.mjs';
+  AudioBufferSource, canEncodeVideo, canEncodeAudio, QUALITY_HIGH } from './vendor/mediabunny.js';
 import { mediaBlob } from './media.js';
 
 const maxSide = 2160;
