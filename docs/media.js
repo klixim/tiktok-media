@@ -2,6 +2,11 @@ const provider = 'https://www.tikwm.com';
 const fullHosts = new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com']);
 const shortHosts = new Set(['vm.tiktok.com', 'vt.tiktok.com']);
 
+export function targetFrame(width, height, resolution) {
+  const longSide = resolution === 1440 ? 2560 : 1920;
+  return width >= height ? { width: longSide, height: resolution } : { width: resolution, height: longSide };
+}
+
 export function postUrl(input) {
   const match = input.trim().match(/(?<![\w.\/@-])(?:https?:\/\/)?(?:[\w-]+\.)*tiktok\.com\/[^\s<>"']+/i);
   if (!match) throw new Error('Вставьте ссылку на публичную публикацию TikTok.');

@@ -38,7 +38,15 @@
       <section id="results" class="results" aria-labelledby="result-title" hidden>
         <div class="result-head">
           <div><h2 id="result-title" tabindex="-1"></h2><p id="result-caption"></p></div>
-          <button type="button" id="slideshow" class="primary" hidden>Скачать слайд-шоу со звуком <span aria-hidden="true">↓</span></button>
+          <div class="export-controls">
+            <label for="resolution">Разрешение видео</label>
+            <select id="resolution">
+              <option value="1080">Full HD (1080p)</option>
+              <option value="1440">1440p (QHD)</option>
+            </select>
+            <button type="button" id="upscale" class="primary" hidden>Скачать видео с апскейлом <span aria-hidden="true">↓</span></button>
+            <button type="button" id="slideshow" class="primary" hidden>Скачать слайд-шоу со звуком <span aria-hidden="true">↓</span></button>
+          </div>
         </div>
         <p id="media-status" class="status" role="status" hidden></p>
         <div id="files" class="files"></div>

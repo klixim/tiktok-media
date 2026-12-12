@@ -1,8 +1,8 @@
 import { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource,
   AudioBufferSource, canEncodeVideo, canEncodeAudio, QUALITY_HIGH } from './vendor/mediabunny.js';
-import { mediaBlob } from './media.js';
+import { mediaBlob, targetFrame } from './media.js';
 
-const maxSide = 2160;
+const maxSide = 2560;
 const fps = 10;
 
 async function audioFor(urls) {
@@ -47,10 +47,11 @@ function paint(canvas, image) {
   const height = image.height * scale;
   context.fillStyle = '#000';
   context.fillRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingQuality = 'high';
   context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
 }
 
-export async function makeSlideshow(post, report, cancelled) {
+export async function makeSlideshow(post, resolution, report, cancelled) {
   report('Загружаем звук публикации…');
   const audio = await audioFor(post.audio);
   const canvas = document.createElement('canvas');
@@ -58,8 +59,10 @@ export async function makeSlideshow(post, report, cancelled) {
   let output;
   try {
     const ratio = Math.min(1, maxSide / Math.max(first.width, first.height));
-    canvas.width = Math.max(2, Math.round(first.width * ratio / 2) * 2);
-    canvas.height = Math.max(2, Math.round(first.height * ratio / 2) * 2);
+    const frame = targetFrame(first.width, first.height, resolution);
+    const keepLarger = first.width >= frame.width && first.height >= frame.height;
+    canvas.width = keepLarger ? Math.round(first.width * ratio / 2) * 2 : frame.width;
+    canvas.height = keepLarger ? Math.round(first.height * ratio / 2) * 2 : frame.height;
     const { format, type, ext, videoCodec, audioCodec } = await videoFormat(canvas, audio);
     const target = new BufferTarget();
     output = new Output({ format, target });
@@ -91,7 +94,7 @@ export async function makeSlideshow(post, report, cancelled) {
     await soundtrack.add(audio);
     soundtrack.close();
     await output.finalize();
-    return { blob: new Blob([target.buffer], { type }), ext };
+    return { blob: new Blob([target.buffer], { type }), ext, width: canvas.width, height: canvas.height };
   } catch (error) {
     if (output && output.state !== 'finalized') await output.cancel().catch(() => {});
     throw error;

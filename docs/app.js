@@ -7,6 +7,9 @@ const submit = byId('submit');
 const paste = byId('paste');
 const results = byId('results');
 const slideshow = byId('slideshow');
+const upscale = byId('upscale');
+const resolution = byId('resolution');
+let encoding;
 const files = byId('files');
 let current;
 
@@ -41,6 +44,7 @@ form.addEventListener('submit', async event => {
     input.focus();
     return;
   }
+  encoding?.abort();
   current = null;
   results.hidden = true;
   files.replaceChildren();
@@ -63,6 +67,9 @@ function render(post) {
   title.textContent = post.photos ? 'Фотографии' : 'Видео';
   byId('result-caption').textContent = post.caption;
   slideshow.hidden = !post.photos;
+  upscale.hidden = Boolean(post.photos);
+  upscale.disabled = false;
+  resolution.disabled = false;
   slideshow.disabled = false;
   if (post.photos) {
     for (const [index, url] of post.photos.entries()) {
@@ -76,7 +83,7 @@ function render(post) {
   } else {
     for (const [index, video] of post.videos.entries()) {
       const size = video.bytes > 0 ? ' · ' + (video.bytes / 1e6).toLocaleString('ru', { maximumFractionDigits: 1 }) + ' МБ' : '';
-      const label = index === 0 ? 'Скачать ' + (video.label === 'HD' ? 'HD' : 'MP4') : 'Скачать обычное';
+      const label = index === 0 ? 'Без апскейла' + (video.label === 'HD' ? ' (HD)' : '') : 'Обычная версия';
       addFile(post, video.url, 'video', post.source + (video.label === 'HD' ? '-hd' : ''), label + size, post.cover);
     }
   }
@@ -127,23 +134,59 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+upscale.addEventListener('click', async () => {
+  const post = current;
+  const controller = new AbortController();
+  encoding = controller;
+  const report = (message, error) => {
+    if (current === post) status('media-status', message, error);
+  };
+  upscale.disabled = true;
+  resolution.disabled = true;
+  try {
+    report('Загружаем видео в лучшем доступном качестве…');
+    const [original, { upscaleVideo }] = await Promise.all([
+      mediaBlob(post.videos[0].url, 'video'),
+      import('./upscale.js')
+    ]);
+    const result = await upscaleVideo(original, Number(resolution.value), report, controller.signal);
+    if (current === post) {
+      const suffix = result.original ? '' : '-' + result.width + 'x' + result.height;
+      save(result.blob, post.source + suffix + '.' + result.ext);
+      report((result.original ? 'Скачиваем исходный файл' : 'Апскейл готов') + ' · ' + result.width + ' × ' + result.height);
+    }
+  } catch {
+    report('Не удалось увеличить разрешение. Можно скачать версию без апскейла или выбрать Full HD.', true);
+  } finally {
+    if (encoding === controller) encoding = null;
+    if (current === post) {
+      upscale.disabled = false;
+      resolution.disabled = false;
+    }
+  }
+});
+
 slideshow.addEventListener('click', async () => {
   const post = current;
   slideshow.disabled = true;
+  resolution.disabled = true;
   const report = (message, error) => {
     if (current === post) status('media-status', message, error);
   };
   report('Загружаем обработчик видео…');
   try {
     const { makeSlideshow } = await import('./slideshow.js');
-    const { blob, ext } = await makeSlideshow(post, report, () => current !== post);
+    const { blob, ext, width, height } = await makeSlideshow(post, Number(resolution.value), report, () => current !== post);
     if (current === post) {
-      save(blob, post.source + '-slideshow.' + ext);
-      report('Слайд-шоу готово. Браузер начал загрузку файла ' + ext.toUpperCase() + '.');
+      save(blob, post.source + '-slideshow-' + width + 'x' + height + '.' + ext);
+      report('Слайд-шоу готово · ' + width + ' × ' + height + ' · ' + ext.toUpperCase());
     }
   } catch (error) {
     report(error.message || 'Не удалось собрать слайд-шоу.', true);
   } finally {
-    if (current === post) slideshow.disabled = false;
+    if (current === post) {
+      slideshow.disabled = false;
+      resolution.disabled = false;
+    }
   }
 });
