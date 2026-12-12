@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Сохраните видео и фотографии из публичных публикаций TikTok без водяного знака.">
+  <meta name="theme-color" content="#e9e9ff">
+  <title>Кадр — загрузчик TikTok</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg" width="38" height="38" alt="">Кадр</a>
+      <a class="help-link" href="#help">Как скачать <span aria-hidden="true">↘</span></a>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="headline">
+          <h1 id="title">Скачайте<br>из TikTok</h1>
+          <p>Видео без водяного знака, отдельные фото и слайд-шоу со звуком.</p>
+        </div>
+        <div class="tool">
+          <form id="lookup">
+            <label for="url">Ссылка на публикацию</label>
+            <div class="input-group">
+              <input id="url" type="text" inputmode="url" placeholder="https://www.tiktok.com/…" autocomplete="off" spellcheck="false" required aria-describedby="hint">
+              <button id="paste" class="paste" type="button" hidden>Вставить</button>
+            </div>
+            <button id="submit" class="primary" type="submit">Найти файлы <span aria-hidden="true">↓</span></button>
+            <p id="hint" class="hint">Подходит и короткая ссылка из меню «Поделиться».</p>
+          </form>
+          <p id="lookup-status" class="status" role="status" hidden></p>
+        </div>
+      </section>
+      <section id="results" class="results" aria-labelledby="result-title" hidden>
+        <div class="result-head">
+          <div><h2 id="result-title" tabindex="-1"></h2><p id="result-caption"></p></div>
+          <button type="button" id="slideshow" class="primary" hidden>Скачать слайд-шоу со звуком <span aria-hidden="true">↓</span></button>
+        </div>
+        <p id="media-status" class="status" role="status" hidden></p>
+        <div id="files" class="files"></div>
+      </section>
+      <section id="help" class="help" aria-labelledby="help-title">
+        <h2 id="help-title">Как скачать</h2>
+        <ol>
+          <li><strong>Скопируйте ссылку</strong><span>В TikTok нажмите «Поделиться», затем «Копировать ссылку».</span></li>
+          <li><strong>Вставьте её в Кадр</strong><span>Нажмите «Найти файлы», чтобы загрузить публичную публикацию.</span></li>
+          <li><strong>Сохраните нужное</strong><span>Выберите видео, отдельные фото или соберите слайд-шоу с аудио публикации.</span></li>
+        </ol>
+      </section>
+    </main>
+    <footer><span>Кадр</span><p>Сохраняйте свои публикации или материалы с разрешения автора.</p></footer>
+  </div>
+</body>
+</html>
